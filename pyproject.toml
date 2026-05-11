@@ -1,0 +1,41 @@
+[project]
+name = "transferweight"
+version = "0.1.0"
+description = "Importance weighting for covariate-shift correction in spatial and domain transfer"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+    { name = "Dor Apffel", email = "dor.apffel@gmail.com" },
+]
+keywords = ["covariate-shift", "importance-weighting", "domain-adaptation", "spatial-transfer"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = ["numpy>=1.21.0"]
+
+[project.urls]
+Homepage = "https://github.com/dapffel/transferweight"
+Repository = "https://github.com/dapffel/transferweight"
+Issues = "https://github.com/dapffel/transferweight/issues"
+
+[project.optional-dependencies]
+domain-clf = ["scikit-learn>=1.0.0"]
+diagnostics = ["matplotlib>=3.4.0"]
+all = ["scikit-learn>=1.0.0", "matplotlib>=3.4.0"]
+dev = ["pytest>=7.0", "scikit-learn>=1.0.0", "matplotlib>=3.4.0"]
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
