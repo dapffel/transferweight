@@ -22,7 +22,16 @@ class TestWeightSummary:
     def test_keys(self, weighted_data):
         _, _, w = weighted_data
         s = diagnostics.weight_summary(w)
-        assert set(s.keys()) == {"n", "mean", "std", "min", "max", "cv", "ess", "ess_ratio"}
+        assert set(s.keys()) == {
+            "n",
+            "mean",
+            "std",
+            "min",
+            "max",
+            "cv",
+            "ess",
+            "ess_ratio",
+        }
 
     def test_values_finite(self, weighted_data):
         _, _, w = weighted_data
@@ -58,6 +67,40 @@ class TestCentroidShift:
         assert np.isclose(result["reduction_pct"], 0.0, atol=1e-10)
 
 
+class TestBalanceSummary:
+
+    def test_balance_summary_keys(self, weighted_data):
+        X_source, X_target, w = weighted_data
+        result = diagnostics.balance_summary(X_source, X_target, w)
+        assert "features" in result
+        assert "smd_unweighted" in result
+        assert "smd_weighted" in result
+        assert "variance_ratio_unweighted" in result
+        assert "variance_ratio_weighted" in result
+        assert len(result["features"]) == X_source.shape[1]
+
+    def test_weighting_reduces_mean_imbalance(self, weighted_data):
+        X_source, X_target, w = weighted_data
+        result = diagnostics.balance_summary(X_source, X_target, w)
+        assert result["mean_abs_smd_weighted"] < result["mean_abs_smd_unweighted"]
+        assert result["max_abs_smd_weighted"] < result["max_abs_smd_unweighted"]
+
+    def test_feature_names_are_reported(self, weighted_data):
+        X_source, X_target, w = weighted_data
+        result = diagnostics.balance_summary(
+            X_source,
+            X_target,
+            w,
+            feature_names=["bio1", "bio12"],
+        )
+        assert [row["feature"] for row in result["features"]] == ["bio1", "bio12"]
+
+    def test_feature_name_length_must_match(self, weighted_data):
+        X_source, X_target, w = weighted_data
+        with pytest.raises(ValueError, match="one name per feature"):
+            diagnostics.balance_summary(X_source, X_target, w, feature_names=["bio1"])
+
+
 class TestPlots:
 
     def test_plot_weights_returns_axes(self, weighted_data):
@@ -65,6 +108,7 @@ class TestPlots:
         ax = diagnostics.plot_weights(w)
         assert ax is not None
         import matplotlib.pyplot as plt
+
         plt.close("all")
 
     def test_plot_centroid_shift_returns_axes(self, weighted_data):
@@ -72,13 +116,18 @@ class TestPlots:
         ax = diagnostics.plot_centroid_shift(X_source, X_target, w)
         assert ax is not None
         import matplotlib.pyplot as plt
+
         plt.close("all")
 
     def test_plot_with_feature_names(self, weighted_data):
         X_source, X_target, w = weighted_data
         ax = diagnostics.plot_centroid_shift(
-            X_source, X_target, w, feature_names=["bio1", "bio12"],
+            X_source,
+            X_target,
+            w,
+            feature_names=["bio1", "bio12"],
         )
         assert ax.get_xlabel() == "bio1"
         import matplotlib.pyplot as plt
+
         plt.close("all")

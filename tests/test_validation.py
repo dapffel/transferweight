@@ -50,6 +50,11 @@ def test_effective_sample_size_rejects_zero_sum_weights():
         effective_sample_size(np.zeros(5))
 
 
+def test_weight_helpers_reject_negative_weights():
+    with pytest.raises(ValueError, match="non-negative"):
+        effective_sample_size(np.array([1.0, -0.5, 1.0]))
+
+
 def test_diagnostics_reject_weight_length_mismatch():
     X_source = np.ones((10, 2))
     X_target = np.ones((10, 2))

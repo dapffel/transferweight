@@ -102,6 +102,20 @@ weighter = ShimodairaWeighter(**best_params)
 weights = weighter.fit_transform(X_train, X_target)
 ```
 
+If no fold/candidate can be evaluated, `IWCVTuner` raises `IWCVError` instead
+of silently returning a default. Use `return_diagnostics=True` to inspect
+candidate and fold outcomes:
+
+```python
+best_params, iwcv_diagnostics = tuner.select(
+    X_train,
+    y_train,
+    X_target,
+    make_estimator=GradientBoostingClassifier,
+    return_diagnostics=True,
+)
+```
+
 ## Diagnostics
 
 ```python
@@ -116,6 +130,10 @@ diagnostics.weight_summary(w)
 # How much weighting shifts the source centroid toward the target
 diagnostics.centroid_shift(X_source, X_target, w)
 # {'distance_unweighted': 2.83, 'distance_weighted': 1.12, 'reduction_pct': 60.4, ...}
+
+# Marginal feature balance: standardized mean differences and variance ratios
+diagnostics.balance_summary(X_source, X_target, w, feature_names=["bio1", "bio12"])
+# {'mean_abs_smd_unweighted': 1.2, 'mean_abs_smd_weighted': 0.4, ...}
 
 # Plots
 diagnostics.plot_weights(w)

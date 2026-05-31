@@ -20,7 +20,7 @@ def feature_matrix(X, name: str, *, min_rows: int = 1) -> np.ndarray:
 
 
 def weight_vector(weights, name: str = "weights") -> np.ndarray:
-    """Return weights as a finite 1D float array."""
+    """Return weights as a finite, non-negative 1D float array."""
     weights = np.asarray(weights, dtype=float)
     if weights.ndim != 1:
         raise ValueError(f"{name} must be a 1D array")
@@ -28,6 +28,8 @@ def weight_vector(weights, name: str = "weights") -> np.ndarray:
         raise ValueError(f"{name} must be non-empty")
     if not np.all(np.isfinite(weights)):
         raise ValueError(f"{name} must contain only finite values")
+    if np.any(weights < 0):
+        raise ValueError(f"{name} must be non-negative")
     return weights
 
 
