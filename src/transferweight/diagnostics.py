@@ -5,43 +5,51 @@ from __future__ import annotations
 import numpy as np
 
 from transferweight._base import effective_sample_size
+from transferweight._models import (
+    BalanceFeature,
+    BalanceSummary,
+    CentroidShift,
+    WeightSummary,
+)
 from transferweight._validation import feature_matrix, same_n_features, weight_vector
 
 
-def weight_summary(weights: np.ndarray) -> dict:
+def weight_summary(weights: np.ndarray) -> WeightSummary:
     """Compute summary statistics for a weight vector.
 
-    Returns a dict with: mean, std, min, max, cv (coefficient of variation),
-    ess (effective sample size), ess_ratio (ESS / n).
+    Returns a ``WeightSummary`` model with: mean, std, min, max, cv
+    (coefficient of variation), ess (effective sample size), and ess_ratio
+    (ESS / n).
     """
     weights = weight_vector(weights)
     n = len(weights)
     ess = effective_sample_size(weights)
-    return {
-        "n": n,
-        "mean": float(weights.mean()),
-        "std": float(weights.std()),
-        "min": float(weights.min()),
-        "max": float(weights.max()),
-        "cv": (
+    return WeightSummary(
+        n=n,
+        mean=float(weights.mean()),
+        std=float(weights.std()),
+        min=float(weights.min()),
+        max=float(weights.max()),
+        cv=(
             float(weights.std() / weights.mean())
             if weights.mean() > 0
             else float("inf")
         ),
-        "ess": float(ess),
-        "ess_ratio": float(ess / n),
-    }
+        ess=float(ess),
+        ess_ratio=float(ess / n),
+    )
 
 
 def centroid_shift(
     X_source: np.ndarray,
     X_target: np.ndarray,
     weights: np.ndarray,
-) -> dict:
+) -> CentroidShift:
     """Measure how weighting shifts the source centroid toward the target.
 
-    Returns a dict with unweighted/weighted Mahalanobis-like distances
-    from source centroid to target centroid, and the percentage reduction.
+    Returns a ``CentroidShift`` model with unweighted/weighted Mahalanobis-like
+    distances from source centroid to target centroid, and the percentage
+    reduction.
     """
     X_source = feature_matrix(X_source, "X_source", min_rows=2)
     X_target = feature_matrix(X_target, "X_target")
@@ -69,14 +77,14 @@ def centroid_shift(
         100 * (d_unweighted - d_weighted) / d_unweighted if d_unweighted > 0 else 0.0
     )
 
-    return {
-        "distance_unweighted": d_unweighted,
-        "distance_weighted": d_weighted,
-        "reduction_pct": float(reduction_pct),
-        "source_centroid": source_centroid,
-        "weighted_centroid": weighted_centroid,
-        "target_centroid": target_centroid,
-    }
+    return CentroidShift(
+        distance_unweighted=d_unweighted,
+        distance_weighted=d_weighted,
+        reduction_pct=float(reduction_pct),
+        source_centroid=source_centroid.tolist(),
+        weighted_centroid=weighted_centroid.tolist(),
+        target_centroid=target_centroid.tolist(),
+    )
 
 
 def balance_summary(
@@ -84,12 +92,12 @@ def balance_summary(
     X_target: np.ndarray,
     weights: np.ndarray,
     feature_names: list[str] | None = None,
-) -> dict:
+) -> BalanceSummary:
     """Summarize feature balance before and after weighting.
 
-    Reports standardized mean differences (SMDs) and source/target variance
-    ratios for each feature. Lower absolute SMDs and variance ratios closer to
-    1 indicate better marginal balance.
+    Returns a ``BalanceSummary`` model reporting standardized mean differences
+    (SMDs) and source/target variance ratios for each feature. Lower absolute
+    SMDs and variance ratios closer to 1 indicate better marginal balance.
     """
     X_source = feature_matrix(X_source, "X_source", min_rows=2)
     X_target = feature_matrix(X_target, "X_target", min_rows=2)
@@ -122,13 +130,13 @@ def balance_summary(
     rows = []
     for i, name in enumerate(names):
         rows.append(
-            {
-                "feature": name,
-                "smd_unweighted": float(smd_unweighted[i]),
-                "smd_weighted": float(smd_weighted[i]),
-                "variance_ratio_unweighted": float(variance_ratio_unweighted[i]),
-                "variance_ratio_weighted": float(variance_ratio_weighted[i]),
-            }
+            BalanceFeature(
+                feature=name,
+                smd_unweighted=float(smd_unweighted[i]),
+                smd_weighted=float(smd_weighted[i]),
+                variance_ratio_unweighted=float(variance_ratio_unweighted[i]),
+                variance_ratio_weighted=float(variance_ratio_weighted[i]),
+            )
         )
 
     abs_smd_unweighted = np.abs(smd_unweighted)
@@ -136,19 +144,19 @@ def balance_summary(
     vr_unweighted_distance = _variance_ratio_distance(variance_ratio_unweighted)
     vr_weighted_distance = _variance_ratio_distance(variance_ratio_weighted)
 
-    return {
-        "features": rows,
-        "smd_unweighted": smd_unweighted,
-        "smd_weighted": smd_weighted,
-        "variance_ratio_unweighted": variance_ratio_unweighted,
-        "variance_ratio_weighted": variance_ratio_weighted,
-        "max_abs_smd_unweighted": float(abs_smd_unweighted.max()),
-        "max_abs_smd_weighted": float(abs_smd_weighted.max()),
-        "mean_abs_smd_unweighted": float(abs_smd_unweighted.mean()),
-        "mean_abs_smd_weighted": float(abs_smd_weighted.mean()),
-        "max_variance_ratio_distance_unweighted": float(vr_unweighted_distance.max()),
-        "max_variance_ratio_distance_weighted": float(vr_weighted_distance.max()),
-    }
+    return BalanceSummary(
+        features=rows,
+        smd_unweighted=smd_unweighted.tolist(),
+        smd_weighted=smd_weighted.tolist(),
+        variance_ratio_unweighted=variance_ratio_unweighted.tolist(),
+        variance_ratio_weighted=variance_ratio_weighted.tolist(),
+        max_abs_smd_unweighted=float(abs_smd_unweighted.max()),
+        max_abs_smd_weighted=float(abs_smd_weighted.max()),
+        mean_abs_smd_unweighted=float(abs_smd_unweighted.mean()),
+        mean_abs_smd_weighted=float(abs_smd_weighted.mean()),
+        max_variance_ratio_distance_unweighted=float(vr_unweighted_distance.max()),
+        max_variance_ratio_distance_weighted=float(vr_weighted_distance.max()),
+    )
 
 
 def plot_weights(
