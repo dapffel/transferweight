@@ -1,7 +1,13 @@
 import numpy as np
 import pytest
 
-from transferweight import ShimodairaWeighter, diagnostics
+from transferweight import (
+    BalanceSummary,
+    CentroidShift,
+    ShimodairaWeighter,
+    WeightSummary,
+    diagnostics,
+)
 
 
 @pytest.fixture
@@ -22,7 +28,8 @@ class TestWeightSummary:
     def test_keys(self, weighted_data):
         _, _, w = weighted_data
         s = diagnostics.weight_summary(w)
-        assert set(s.keys()) == {
+        assert isinstance(s, WeightSummary)
+        assert set(s.model_dump().keys()) == {
             "n",
             "mean",
             "std",
@@ -36,13 +43,13 @@ class TestWeightSummary:
     def test_values_finite(self, weighted_data):
         _, _, w = weighted_data
         s = diagnostics.weight_summary(w)
-        for k, v in s.items():
+        for k, v in s.model_dump().items():
             assert np.isfinite(v), f"{k} is not finite"
 
     def test_ess_ratio_between_0_and_1(self, weighted_data):
         _, _, w = weighted_data
         s = diagnostics.weight_summary(w)
-        assert 0 < s["ess_ratio"] <= 1.0
+        assert 0 < s.ess_ratio <= 1.0
 
 
 class TestCentroidShift:
@@ -50,21 +57,22 @@ class TestCentroidShift:
     def test_keys(self, weighted_data):
         X_source, X_target, w = weighted_data
         result = diagnostics.centroid_shift(X_source, X_target, w)
-        assert "distance_unweighted" in result
-        assert "distance_weighted" in result
-        assert "reduction_pct" in result
+        assert isinstance(result, CentroidShift)
+        assert "distance_unweighted" in result.model_dump()
+        assert "distance_weighted" in result.model_dump()
+        assert "reduction_pct" in result.model_dump()
 
     def test_weighting_reduces_distance(self, weighted_data):
         X_source, X_target, w = weighted_data
         result = diagnostics.centroid_shift(X_source, X_target, w)
-        assert result["distance_weighted"] < result["distance_unweighted"]
-        assert result["reduction_pct"] > 0
+        assert result.distance_weighted < result.distance_unweighted
+        assert result.reduction_pct > 0
 
     def test_uniform_weights_no_shift(self, rng):
         X = rng.standard_normal((100, 2))
         w = np.ones(100)
         result = diagnostics.centroid_shift(X, X + 1.0, w)
-        assert np.isclose(result["reduction_pct"], 0.0, atol=1e-10)
+        assert np.isclose(result.reduction_pct, 0.0, atol=1e-10)
 
 
 class TestBalanceSummary:
@@ -72,18 +80,19 @@ class TestBalanceSummary:
     def test_balance_summary_keys(self, weighted_data):
         X_source, X_target, w = weighted_data
         result = diagnostics.balance_summary(X_source, X_target, w)
-        assert "features" in result
-        assert "smd_unweighted" in result
-        assert "smd_weighted" in result
-        assert "variance_ratio_unweighted" in result
-        assert "variance_ratio_weighted" in result
-        assert len(result["features"]) == X_source.shape[1]
+        assert isinstance(result, BalanceSummary)
+        assert "features" in result.model_dump()
+        assert "smd_unweighted" in result.model_dump()
+        assert "smd_weighted" in result.model_dump()
+        assert "variance_ratio_unweighted" in result.model_dump()
+        assert "variance_ratio_weighted" in result.model_dump()
+        assert len(result.features) == X_source.shape[1]
 
     def test_weighting_reduces_mean_imbalance(self, weighted_data):
         X_source, X_target, w = weighted_data
         result = diagnostics.balance_summary(X_source, X_target, w)
-        assert result["mean_abs_smd_weighted"] < result["mean_abs_smd_unweighted"]
-        assert result["max_abs_smd_weighted"] < result["max_abs_smd_unweighted"]
+        assert result.mean_abs_smd_weighted < result.mean_abs_smd_unweighted
+        assert result.max_abs_smd_weighted < result.max_abs_smd_unweighted
 
     def test_feature_names_are_reported(self, weighted_data):
         X_source, X_target, w = weighted_data
@@ -93,7 +102,7 @@ class TestBalanceSummary:
             w,
             feature_names=["bio1", "bio12"],
         )
-        assert [row["feature"] for row in result["features"]] == ["bio1", "bio12"]
+        assert [row.feature for row in result.features] == ["bio1", "bio12"]
 
     def test_feature_name_length_must_match(self, weighted_data):
         X_source, X_target, w = weighted_data

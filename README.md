@@ -124,16 +124,21 @@ from transferweight import ShimodairaWeighter, diagnostics
 w = ShimodairaWeighter().fit_transform(X_source, X_target)
 
 # Summary statistics
-diagnostics.weight_summary(w)
+summary = diagnostics.weight_summary(w)
+summary.ess_ratio
+# 0.73
+summary.model_dump()
 # {'n': 300, 'mean': 1.0, 'std': 0.42, 'cv': 0.42, 'ess': 218.5, 'ess_ratio': 0.73, ...}
 
 # How much weighting shifts the source centroid toward the target
-diagnostics.centroid_shift(X_source, X_target, w)
-# {'distance_unweighted': 2.83, 'distance_weighted': 1.12, 'reduction_pct': 60.4, ...}
+shift = diagnostics.centroid_shift(X_source, X_target, w)
+shift.reduction_pct
+# 60.4
 
 # Marginal feature balance: standardized mean differences and variance ratios
-diagnostics.balance_summary(X_source, X_target, w, feature_names=["bio1", "bio12"])
-# {'mean_abs_smd_unweighted': 1.2, 'mean_abs_smd_weighted': 0.4, ...}
+balance = diagnostics.balance_summary(X_source, X_target, w, feature_names=["bio1", "bio12"])
+balance.mean_abs_smd_weighted
+# 0.4
 
 # Plots
 diagnostics.plot_weights(w)
