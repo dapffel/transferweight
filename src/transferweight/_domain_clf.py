@@ -53,7 +53,9 @@ class DomainClassifierWeighter(BaseWeighter):
         self._n_target: int = 0
         self._n_features: int | None = None
 
-    def fit(self, X_source: np.ndarray, X_target: np.ndarray) -> DomainClassifierWeighter:
+    def fit(
+        self, X_source: np.ndarray, X_target: np.ndarray
+    ) -> DomainClassifierWeighter:
         LogisticRegression = _import_sklearn()
         X_source = feature_matrix(X_source, "X_source", min_rows=2)
         X_target = feature_matrix(X_target, "X_target")
@@ -97,6 +99,7 @@ class DomainClassifierWeighter(BaseWeighter):
 def _import_sklearn():
     try:
         from sklearn.linear_model import LogisticRegression
+
         return LogisticRegression
     except ImportError:
         raise ImportError(

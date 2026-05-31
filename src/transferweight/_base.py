@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-import numpy as np
 from abc import ABC, abstractmethod
 from typing import Protocol, runtime_checkable
+
+import numpy as np
 
 from transferweight._validation import clip_bounds, weight_vector
 
@@ -13,7 +14,9 @@ from transferweight._validation import clip_bounds, weight_vector
 class Estimator(Protocol):
     """Minimal protocol for a supervised estimator (sklearn-compatible)."""
 
-    def fit(self, X: np.ndarray, y: np.ndarray, *, sample_weight: np.ndarray | None = None) -> None: ...
+    def fit(
+        self, X: np.ndarray, y: np.ndarray, *, sample_weight: np.ndarray | None = None
+    ) -> None: ...
     def predict_proba(self, X: np.ndarray) -> np.ndarray: ...
 
 
@@ -54,7 +57,7 @@ def effective_sample_size(weights: np.ndarray) -> float:
     weights = weight_vector(weights)
     if weights.sum() <= 0:
         raise ValueError("weights must have positive sum")
-    return float(weights.sum() ** 2 / (weights ** 2).sum())
+    return float(weights.sum() ** 2 / (weights**2).sum())
 
 
 def normalize_clip(

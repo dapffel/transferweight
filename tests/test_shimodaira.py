@@ -61,8 +61,12 @@ class TestShimodairaWeighter:
     def test_higher_sharpness_increases_variance(self, shifted_distributions):
         X_source, X_target = shifted_distributions
         wide_clip = dict(clip_lo=0.001, clip_hi=1000.0)
-        w_low = ShimodairaWeighter(sharpness=0.5, **wide_clip).fit_transform(X_source, X_target)
-        w_high = ShimodairaWeighter(sharpness=4.0, **wide_clip).fit_transform(X_source, X_target)
+        w_low = ShimodairaWeighter(sharpness=0.5, **wide_clip).fit_transform(
+            X_source, X_target
+        )
+        w_high = ShimodairaWeighter(sharpness=4.0, **wide_clip).fit_transform(
+            X_source, X_target
+        )
         assert w_high.std() > w_low.std()
 
     def test_blend_toward_uniform(self, shifted_distributions):
@@ -73,8 +77,12 @@ class TestShimodairaWeighter:
 
     def test_tighter_clip_reduces_variance(self, shifted_distributions):
         X_source, X_target = shifted_distributions
-        w_wide = ShimodairaWeighter(clip_lo=0.01, clip_hi=100.0).fit_transform(X_source, X_target)
-        w_tight = ShimodairaWeighter(clip_lo=0.5, clip_hi=2.0).fit_transform(X_source, X_target)
+        w_wide = ShimodairaWeighter(clip_lo=0.01, clip_hi=100.0).fit_transform(
+            X_source, X_target
+        )
+        w_tight = ShimodairaWeighter(clip_lo=0.5, clip_hi=2.0).fit_transform(
+            X_source, X_target
+        )
         assert w_tight.std() < w_wide.std()
 
     def test_clip_bounds_are_respected(self, rng):

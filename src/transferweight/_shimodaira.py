@@ -92,8 +92,12 @@ class ShimodairaWeighter(BaseWeighter):
 
         Z = (X - self._mu) / self._sd
 
-        d2_target = np.sum((Z - self._mu_target_z) @ self._S_inv * (Z - self._mu_target_z), axis=1)
-        d2_source = np.sum((Z - self._mu_source_z) @ self._S_inv * (Z - self._mu_source_z), axis=1)
+        d2_target = np.sum(
+            (Z - self._mu_target_z) @ self._S_inv * (Z - self._mu_target_z), axis=1
+        )
+        d2_source = np.sum(
+            (Z - self._mu_source_z) @ self._S_inv * (Z - self._mu_source_z), axis=1
+        )
 
         logw = self.sharpness * (-0.5) * (d2_target - d2_source)
         logw -= logw.max()
