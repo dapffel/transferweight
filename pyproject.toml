@@ -1,6 +1,6 @@
 [project]
-name = "transferweight"
-version = "0.1.0"
+name = "xferweight"
+version = "0.2.0"
 description = "Importance weighting for covariate-shift correction in spatial and domain transfer"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,9 +21,9 @@ classifiers = [
 dependencies = ["numpy>=1.21.0", "pydantic>=2.0"]
 
 [project.urls]
-Homepage = "https://github.com/dapffel/transferweight"
-Repository = "https://github.com/dapffel/transferweight"
-Issues = "https://github.com/dapffel/transferweight/issues"
+Homepage = "https://github.com/dapffel/xferweight"
+Repository = "https://github.com/dapffel/xferweight"
+Issues = "https://github.com/dapffel/xferweight/issues"
 
 [project.optional-dependencies]
 domain-clf = ["scikit-learn>=1.0.0"]
@@ -47,14 +47,14 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-transferweight = ["py.typed"]
+xferweight = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.coverage.run]
 branch = true
-source = ["transferweight"]
+source = ["xferweight"]
 
 [tool.coverage.report]
 show_missing = true

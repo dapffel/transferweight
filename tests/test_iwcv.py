@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from transferweight import IWCVError, IWCVTuner, ShimodairaWeighter
+from xferweight import IWCVError, IWCVTuner, ShimodairaWeighter
 
 
 class SimpleEstimator:

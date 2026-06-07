@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from transferweight import (
+from xferweight import (
     BalanceSummary,
     CentroidShift,
     ShimodairaWeighter,

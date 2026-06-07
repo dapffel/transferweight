@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 
 class TransferWeightModel(BaseModel):
-    """Base model for structured transferweight outputs."""
+    """Base model for structured xferweight outputs."""
 
     model_config = ConfigDict(frozen=True)
 

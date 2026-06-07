@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import numpy as np
 
-from transferweight._base import effective_sample_size
-from transferweight._models import (
+from xferweight._base import effective_sample_size
+from xferweight._models import (
     BalanceFeature,
     BalanceSummary,
     CentroidShift,
     WeightSummary,
 )
-from transferweight._validation import feature_matrix, same_n_features, weight_vector
+from xferweight._validation import feature_matrix, same_n_features, weight_vector
 
 
 def weight_summary(weights: np.ndarray) -> WeightSummary:
@@ -317,7 +317,7 @@ def _import_matplotlib():
     except ImportError:
         raise ImportError(
             "Diagnostics plots require matplotlib. "
-            "Install it with: pip install transferweight[diagnostics]"
+            "Install it with: pip install xferweight[diagnostics]"
         ) from None
 
 

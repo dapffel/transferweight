@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from transferweight._base import BaseWeighter, normalize_clip
-from transferweight._validation import (
+from xferweight._base import BaseWeighter, normalize_clip
+from xferweight._validation import (
     clip_bounds,
     feature_matrix,
     matching_n_features,
@@ -22,7 +22,7 @@ class DomainClassifierWeighter(BaseWeighter):
 
     Requires ``scikit-learn``. Install with::
 
-        pip install transferweight[domain-clf]
+        pip install xferweight[domain-clf]
 
     Parameters
     ----------
@@ -104,5 +104,5 @@ def _import_sklearn():
     except ImportError:
         raise ImportError(
             "DomainClassifierWeighter requires scikit-learn. "
-            "Install it with: pip install transferweight[domain-clf]"
+            "Install it with: pip install xferweight[domain-clf]"
         ) from None

@@ -1,12 +1,12 @@
-# transferweight
+# xferweight
 
 Importance weighting for covariate-shift correction in spatial and domain transfer.
 
-When your training data comes from a different distribution than your target domain, standard models underperform. `transferweight` computes importance weights that correct for this distribution mismatch — making source samples that resemble the target count more, and dissimilar samples count less.
+When your training data comes from a different distribution than your target domain, standard models underperform. `xferweight` computes importance weights that correct for this distribution mismatch — making source samples that resemble the target count more, and dissimilar samples count less.
 
 ## Scope
 
-`transferweight` is a small reference implementation of the weighting layer only. It does not include experiment runners, spatial preprocessing, model pipelines, or paper-specific research scripts.
+`xferweight` is a small reference implementation of the weighting layer only. It does not include experiment runners, spatial preprocessing, model pipelines, or paper-specific research scripts.
 
 The package is intended for covariate shift settings where the source and target feature distributions differ, but the conditional relationship between features and labels is assumed to transfer. The returned weights are designed to be passed to downstream estimators through `sample_weight`.
 
@@ -15,17 +15,17 @@ Use the diagnostics to check whether the weighting is reasonable before fitting 
 ## Installation
 
 ```bash
-pip install transferweight                   # core (numpy only)
-pip install transferweight[domain-clf]       # + domain classifier (needs sklearn)
-pip install transferweight[diagnostics]      # + plotting (needs matplotlib)
-pip install transferweight[all]              # everything
+pip install xferweight                   # core (numpy + pydantic)
+pip install xferweight[domain-clf]       # + domain classifier (needs sklearn)
+pip install xferweight[diagnostics]      # + plotting (needs matplotlib)
+pip install xferweight[all]              # everything
 ```
 
 ## Quick start
 
 ```python
 import numpy as np
-from transferweight import ShimodairaWeighter
+from xferweight import ShimodairaWeighter
 
 # Your source (training) and target (deployment) feature matrices
 X_source = ...  # (n_source, p)
@@ -48,7 +48,7 @@ A runnable version is available in `examples/quickstart.py`.
 Density-ratio weights via shrinkage-regularised Mahalanobis distances. Pure numpy, no extra dependencies.
 
 ```python
-from transferweight import ShimodairaWeighter
+from xferweight import ShimodairaWeighter
 
 w = ShimodairaWeighter(
     shrink=0.5,       # covariance shrinkage (0=full, 1=diagonal)
@@ -72,7 +72,7 @@ w2 = weighter.transform(X_source_subset)   # weights for a subset
 Trains a logistic regression to distinguish source from target, then converts domain probabilities to importance weights. Requires `scikit-learn`.
 
 ```python
-from transferweight import DomainClassifierWeighter
+from xferweight import DomainClassifierWeighter
 
 w = DomainClassifierWeighter(C=1.0).fit_transform(X_source, X_target)
 ```
@@ -82,7 +82,7 @@ w = DomainClassifierWeighter(C=1.0).fit_transform(X_source, X_target)
 `IWCVTuner` grid-searches over `shrink` and `sharpness` values, selecting the combination that minimizes importance-weighted cross-validation loss.
 
 ```python
-from transferweight import IWCVTuner, ShimodairaWeighter
+from xferweight import IWCVTuner, ShimodairaWeighter
 
 tuner = IWCVTuner(
     shrinks=[0.1, 0.5, 0.8],
@@ -119,7 +119,7 @@ best_params, iwcv_diagnostics = tuner.select(
 ## Diagnostics
 
 ```python
-from transferweight import ShimodairaWeighter, diagnostics
+from xferweight import ShimodairaWeighter, diagnostics
 
 w = ShimodairaWeighter().fit_transform(X_source, X_target)
 
@@ -148,7 +148,7 @@ diagnostics.plot_centroid_shift(X_source, X_target, w, feature_names=["bio1", "b
 ## Effective sample size
 
 ```python
-from transferweight import effective_sample_size
+from xferweight import effective_sample_size
 
 ess = effective_sample_size(weights)  # Kish's ESS
 ess_ratio = ess / len(weights)        # 1.0 = uniform, lower = more concentrated
@@ -171,11 +171,11 @@ Inputs are NumPy-compatible arrays. Feature matrices must be finite, 2D, non-emp
 If you use this package in your research, please cite:
 
 ```
-@software{transferweight,
+@software{xferweight,
   author = {Apffel, Dor},
-  title = {transferweight: Importance weighting for covariate-shift correction},
+  title = {xferweight: Importance weighting for covariate-shift correction},
   year = {2026},
-  url = {https://github.com/dapffel/transferweight}
+  url = {https://github.com/dapffel/xferweight}
 }
 ```
 

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from transferweight import DomainClassifierWeighter
+from xferweight import DomainClassifierWeighter
 
 
 @pytest.fixture

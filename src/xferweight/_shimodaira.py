@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from transferweight._base import BaseWeighter, normalize_clip
-from transferweight._validation import (
+from xferweight._base import BaseWeighter, normalize_clip
+from xferweight._validation import (
     clip_bounds,
     feature_matrix,
     matching_n_features,

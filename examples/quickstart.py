@@ -1,8 +1,8 @@
-"""Minimal transferweight example."""
+"""Minimal xferweight example."""
 
 import numpy as np
 
-from transferweight import ShimodairaWeighter, diagnostics, effective_sample_size
+from xferweight import ShimodairaWeighter, diagnostics, effective_sample_size
 
 
 def main():

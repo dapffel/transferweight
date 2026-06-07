@@ -8,9 +8,9 @@ from typing import Any
 
 import numpy as np
 
-from transferweight._base import Estimator
-from transferweight._shimodaira import ShimodairaWeighter
-from transferweight._validation import (
+from xferweight._base import Estimator
+from xferweight._shimodaira import ShimodairaWeighter
+from xferweight._validation import (
     binary_labels,
     clip_bounds,
     feature_matrix,

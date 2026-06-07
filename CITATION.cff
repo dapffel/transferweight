@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: "If you use transferweight in your research, please cite it using the metadata below."
-title: "transferweight: Importance weighting for covariate-shift correction"
-version: 0.1.0
+message: "If you use xferweight in your research, please cite it using the metadata below."
+title: "xferweight: Importance weighting for covariate-shift correction"
+version: 0.2.0
 date-released: 2026-05-11
 authors:
   - family-names: "Apffel"
     given-names: "Dor"
-repository-code: "https://github.com/dapffel/transferweight"
+repository-code: "https://github.com/dapffel/xferweight"
 license: MIT

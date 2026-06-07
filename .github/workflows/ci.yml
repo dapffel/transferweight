@@ -33,4 +33,4 @@ jobs:
         run: black --check .
 
       - name: Tests
-        run: pytest --cov=transferweight --cov-report=term-missing
+        run: pytest --cov=xferweight --cov-report=term-missing

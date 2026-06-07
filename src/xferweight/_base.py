@@ -7,7 +7,7 @@ from typing import Protocol, runtime_checkable
 
 import numpy as np
 
-from transferweight._validation import clip_bounds, weight_vector
+from xferweight._validation import clip_bounds, weight_vector
 
 
 @runtime_checkable

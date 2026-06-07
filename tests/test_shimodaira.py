@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from transferweight import ShimodairaWeighter, effective_sample_size
+from xferweight import ShimodairaWeighter, effective_sample_size
 
 
 @pytest.fixture
